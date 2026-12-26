@@ -56,13 +56,13 @@ For time series experiments, the repository also includes [Apple](data/stock_pri
 
 ## Run locally
 
-Use Node.js **22.22.3** (pinned in [`.nvmrc`](.nvmrc)) and npm **8 or later**. The [frontend package](frontend/package.json) accepts Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`.
+Use Node.js **26.15.1** (pinned in [`.nvmrc`](.nvmrc)) with its bundled npm. See the [frontend package](frontend/package.json) for the supported version ranges.
 
 From the repository root, run these commands to install the locked dependencies and start the Angular development server.
 
 ```sh
 cd frontend
-npm ci
+npm ci --ignore-scripts
 npm start
 ```
 
@@ -83,11 +83,30 @@ Run one of the following commands from the repository root.
 
 The equivalent Task commands are `task docker:dev` and `task docker:prod`. Stop the containers with `docker compose down` or `task docker:down`.
 
+Both Compose configurations publish ports on `127.0.0.1` for local use. The production container runs Nginx as a non-root user with a read-only filesystem and a temporary writable `/tmp`. A reverse proxy on the same Docker network can reach the service at `app:8080`.
+
 The production image serves files at `/`. For a deployment behind a reverse proxy, set `BASE_HREF` to the public path at build time and configure the proxy to strip that prefix before forwarding requests to Nginx. Include both the leading and trailing slashes.
 
 ```sh
 BASE_HREF=/apps/neural-network/ task docker:prod
 ```
+
+The image health check looks for the Angular root element in `index.html`. Pass a commit SHA as the `APP_REVISION` build argument to expose the deployed version at `assets/revision.txt` (defaults to `local`).
+
+### Browser tests
+
+The [CI workflow](.github/workflows/ci.yml) runs lint and tests the production image on pull requests and pushes to `main`. To reproduce the browser tests locally, install Chrome and the locked npm dependencies, then run these commands from the repository root.
+
+```sh
+docker build --target production -f frontend/Dockerfile -t webnet-ci .
+docker run -d --rm --name webnet-ci -p 127.0.0.1:18426:8080 webnet-ci
+npm --prefix frontend run test:browser
+docker stop webnet-ci
+```
+
+The tests import the Titanic CSV, train a small network on CPU and WebAssembly, check charts and predictions, and export and reopen a project ZIP. Set `BACKENDS=cpu,wasm,webgpu,webgl` to include GPU backends on supported machines. For a running site behind a proxy, set `APP_ORIGIN` to its origin and `APP_BASE` to the public path with leading and trailing slashes.
+
+The app loads TensorFlow.js browser modules directly. Angular allows the remaining CommonJS dependencies (`papaparse`, `seedrandom` and `node-fetch`) explicitly so new CommonJS imports still produce warnings.
 
 ## Code overview
 
@@ -95,7 +114,7 @@ BASE_HREF=/apps/neural-network/ task docker:prod
 | --- | --- |
 | [Pages](frontend/src/app/pages) | Angular 22 and Angular Material views for Home, Projects, Playground, and the project workflow |
 | [Core services](frontend/src/app/core/services) | CSV parsing with Papa Parse, preprocessing with Danfo.js, TensorFlow.js training, browser storage, and ZIP archives with JSZip |
-| [Shared code](frontend/src/app/shared) | D3.js layer canvas, reusable components, Vega-Lite charts, and TensorFlow.js Vis model summaries |
+| [Shared code](frontend/src/app/shared) | D3.js layer canvas, reusable components, and Vega-Lite charts |
 | [Nginx](nginx/nginx.conf) | Static file serving and routing for the production container |
 
 ## License

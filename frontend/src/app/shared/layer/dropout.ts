@@ -1,4 +1,4 @@
-import * as tf from "@tensorflow/tfjs";
+import * as tf from "../tensorflow";
 import {Layer} from "../layer";
 import {ModelBuilderService} from "../../core/services/model-builder.service";
 import {Selection} from "d3";

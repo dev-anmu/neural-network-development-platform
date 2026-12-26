@@ -46,9 +46,10 @@
               "fast-json-stable-stringify",
               "danfojs",
               "file-saver",
-              "jszip",
-              "@tensorflow/tfjs-vis",
-              "vega-embed"
+              "papaparse",
+              "seedrandom",
+              "node-fetch",
+              "jszip"
             ],
             "browser": "src/main.ts"
           },

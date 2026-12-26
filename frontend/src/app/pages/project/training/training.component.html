@@ -203,7 +203,25 @@
         <button mat-stroked-button color="primary" (click)="showModelSummary()" class="model-summary-button">
           <mat-icon>architecture</mat-icon> Show model summary
         </button>
-        <div #modelSummaryContainer class="summary-container"></div>
+        @if (modelSummary.length) {
+          <div class="summary-container">
+            <table class="model-summary-table" aria-label="Model layers">
+              <thead>
+                <tr><th>Layer name</th><th>Output shape</th><th># of params</th><th>Trainable</th></tr>
+              </thead>
+              <tbody>
+                @for (layer of modelSummary; track layer.name) {
+                  <tr>
+                    <td>{{ layer.name }}</td>
+                    <td>{{ layer.shape }}</td>
+                    <td>{{ layer.parameters }}</td>
+                    <td>{{ layer.trainable }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       </div>
     </div>
   </div>

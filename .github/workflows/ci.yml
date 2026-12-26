@@ -5,27 +5,51 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
 
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Lint
         run: npm run lint
 
-      - name: Build
-        run: npm run build
+      - name: Build and start the production image
+        working-directory: .
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          docker build --target production -f frontend/Dockerfile \
+            --build-arg BASE_HREF=/ci/ --build-arg APP_REVISION="$GITHUB_SHA" -t webnet-ci .
+          docker run -d --name webnet-ci --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m \
+            -p 127.0.0.1:18426:8080 webnet-ci
+          timeout 45 bash -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" webnet-ci)" = healthy ]; do sleep 2; done'
+          test "$(curl -fsS http://127.0.0.1:18426/assets/revision.txt)" = "$GITHUB_SHA"
+
+      - name: Test CSV import, training, prediction and ZIP round trip in Chrome
+        env:
+          APP_BASE: /ci/
+        run: npm run test:browser
+
+      - if: failure()
+        run: docker logs webnet-ci || true

@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/docs/images"
 BASE_URL="${BASE_URL:-http://localhost:4200}"
-PLAYWRIGHT_VERSION="${PLAYWRIGHT_VERSION:-1.50.1}"
+PLAYWRIGHT_VERSION="${PLAYWRIGHT_VERSION:-1.66.1}"
 VIEWPORT="${VIEWPORT:-1440,900}"
 
 mkdir -p "$OUT"

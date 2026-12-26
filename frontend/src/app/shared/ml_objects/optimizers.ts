@@ -1,4 +1,4 @@
-import * as tf from '@tensorflow/tfjs';
+import * as tf from '../tensorflow';
 
 export const optimizers = new Map<string, { tooltip: string, function: Function }>([
   ['sgd', {

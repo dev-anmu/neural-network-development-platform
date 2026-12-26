@@ -11,7 +11,7 @@ import {
 } from "../interfaces/project";
 import {LocalstorageService} from "./localstorage.service";
 import {EncoderEnum, LayerType, StorageOption} from "../enums";
-import * as tf from "@tensorflow/tfjs";
+import * as tf from "../../shared/tensorflow";
 import {ModelBuilderService} from "./model-builder.service";
 import {TrainStats} from "../interfaces/interfaces";
 import * as dfd from "danfojs";

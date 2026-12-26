@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, computed, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {ProjectService} from "../../core/services/project.service";
 import {ModelBuilderService} from "../../core/services/model-builder.service";
@@ -11,11 +11,11 @@ import {MatStepper} from "@angular/material/stepper";
     standalone: false,
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ProjectComponent implements OnInit, OnDestroy {
   @ViewChild('stepper') stepper!: MatStepper;
   projectName = '';
-  /** Applied once after load — do not bind to mat-stepper selectedIndex (resets on every CD cycle). */
-  private pendingStartupStep: number | null = null;
+  readonly projectLoaded = signal(false);
+  private readonly cdr = inject(ChangeDetectorRef);
   
   datasetError = computed(() => {
     const dataset = this.projectService.dataset();
@@ -57,23 +57,12 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.modelBuilderService.isInitialized = false;
 
-    const builder = this.projectService.builder();
-    if (builder.connections.length > 0) {
-      this.pendingStartupStep = 1;
+    if (this.projectService.builder().connections.length > 0 && this.isDatasetReady()) {
+      // Refresh the linear stepper's completion flags before selecting Modeling.
+      this.cdr.detectChanges();
+      this.stepper.selectedIndex = 1;
     }
-    this.tryApplyStartupStep();
-  }
-
-  ngAfterViewInit(): void {
-    this.tryApplyStartupStep();
-  }
-
-  private tryApplyStartupStep(): void {
-    if (this.pendingStartupStep === null || !this.stepper) {
-      return;
-    }
-    this.stepper.selectedIndex = this.pendingStartupStep;
-    this.pendingStartupStep = null;
+    this.projectLoaded.set(true);
   }
 
   ngOnDestroy(): void {

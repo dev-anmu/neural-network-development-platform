@@ -8,6 +8,11 @@ services:
         BASE_HREF: ${BASE_HREF:-/}
     image: neural-network-development-platform:local
     ports:
-      - "8080:8080"
-    environment:
-      - NODE_ENV=production
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -31,7 +31,7 @@
         }
 
         <div class="step-content dataset-section">
-          @if (stepper.selected == dataset_step) {
+          @if (projectLoaded() && stepper.selected == dataset_step) {
             <app-dataset></app-dataset>
           }
         </div>

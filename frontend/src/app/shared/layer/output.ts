@@ -1,6 +1,6 @@
 import {Selection} from "d3";
 import {ModelBuilderService} from "../../core/services/model-builder.service";
-import * as tf from "@tensorflow/tfjs";
+import * as tf from "../tensorflow";
 import {Layer} from "../layer";
 import {NonNullableFormBuilder, Validators} from "@angular/forms";
 import {Activation, Units} from "../configuration";

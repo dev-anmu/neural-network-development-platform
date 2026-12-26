@@ -1,10 +1,10 @@
 import embed from 'vega-embed';
 import {XY} from '../../core/interfaces/interfaces';
 import {
-  buildLineChartOptions,
+  DEFAULT_PLOT_HEIGHT,
   getResponsivePlotWidth,
   plotSeriesColors,
-} from './tfvis-theme';
+} from './chart-theme';
 
 export interface LineChartRenderOptions {
   xLabel: string;
@@ -24,13 +24,7 @@ export async function renderLineChart(
     return;
   }
 
-  const chartOptions = buildLineChartOptions(container, {
-    width: options.width,
-    xLabel: options.xLabel,
-    yLabel: options.yLabel,
-    seriesColors: options.seriesColors ?? plotSeriesColors(values.length),
-  });
-  const seriesColors = chartOptions.seriesColors ?? plotSeriesColors(values.length);
+  const seriesColors = options.seriesColors ?? plotSeriesColors(values.length);
   const numValues = values[0].length;
 
   const vlChartValues: Record<string, number | string>[] = [];
@@ -45,16 +39,14 @@ export async function renderLineChart(
     vlChartValues.push(row);
   }
 
-  const yScale = chartOptions.zoomToFit ? {zero: false} : undefined;
-
   const lineLayers = series.map((seriesName) => ({
     mark: {type: 'line' as const, clip: true},
     encoding: {
       y: {
         field: seriesName,
         type: 'quantitative' as const,
-        title: chartOptions.yLabel,
-        scale: yScale,
+        title: options.yLabel,
+        scale: {zero: false},
       },
       color: {
         field: `${seriesName}-name`,
@@ -68,8 +60,8 @@ export async function renderLineChart(
   }));
 
   const spec = {
-    width: chartOptions.width ?? getResponsivePlotWidth(container),
-    height: chartOptions.height,
+    width: options.width ?? getResponsivePlotWidth(container),
+    height: DEFAULT_PLOT_HEIGHT,
     padding: 0,
     autosize: {
       type: 'fit' as const,
@@ -78,10 +70,10 @@ export async function renderLineChart(
     },
     config: {
       axis: {
-        labelFontSize: chartOptions.fontSize,
-        titleFontSize: chartOptions.fontSize,
+        labelFontSize: 11,
+        titleFontSize: 11,
       },
-      text: {fontSize: chartOptions.fontSize},
+      text: {fontSize: 11},
       legend: {disable: true},
     },
     data: {values: vlChartValues},
@@ -89,7 +81,7 @@ export async function renderLineChart(
       x: {
         field: 'x',
         type: 'quantitative' as const,
-        title: chartOptions.xLabel,
+        title: options.xLabel,
       },
       tooltip: [
         {field: 'x', type: 'quantitative' as const},
@@ -103,21 +95,20 @@ export async function renderLineChart(
       ...lineLayers,
       {
         mark: 'rule' as const,
-        selection: {
-          hover: {
-            type: 'single' as const,
-            on: 'mouseover',
+        params: [{
+          name: 'hover',
+          select: {
+            type: 'point' as const,
+            on: 'pointerover',
             nearest: true,
-            clear: 'mouseout',
+            clear: 'pointerout',
+            fields: ['x'],
           },
-        },
+        }],
         encoding: {
           color: {
-            value: 'grey',
-            condition: {
-              selection: {not: 'hover'},
-              value: 'transparent',
-            },
+            condition: {param: 'hover', empty: false, value: 'grey'},
+            value: 'transparent',
           },
         },
       },

@@ -1,4 +1,4 @@
-// TensorFlow.js Vis / Vega chart overrides — scoped to our chart hosts
+// Vega chart overrides — scoped to our chart hosts
 .chart-host,
 .summary-container {
   --chart-line-1: #5b5bd6;
@@ -20,33 +20,6 @@
     padding: 0;
     border: none;
     background: transparent;
-  }
-
-  // tfjs-vis subsurface wrappers (live training charts)
-  > div {
-    background: transparent !important;
-    box-shadow: none !important;
-    margin: 0 0 0.75rem !important;
-    padding: 0 !important;
-    border: none !important;
-    max-width: 100% !important;
-    width: 100% !important;
-    min-height: 200px;
-    overflow: visible !important;
-  }
-
-  .subsurface-title {
-    font-family: var(--font-sans) !important;
-    font-size: 0.72rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.08em !important;
-    text-transform: uppercase !important;
-    color: var(--color-text-muted) !important;
-    border-bottom: 1px solid var(--color-border) !important;
-    background: transparent !important;
-    line-height: 1.4 !important;
-    padding: 0 0 0.5rem !important;
-    margin-bottom: 0.5rem !important;
   }
 
   // Vega embed output — centered, full width
@@ -198,10 +171,7 @@
   }
 }
 
-// Model summary / tfvis tables
-.tfvis-data-table,
-.chart-host table.tf-table,
-.summary-container table.tf-table {
+.model-summary-table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-sans);

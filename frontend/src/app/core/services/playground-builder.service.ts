@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {ModelBuilderService} from './model-builder.service';
 import {NonNullableFormBuilder} from '@angular/forms';
 import {Builder} from '../interfaces/project';
-import * as tf from '@tensorflow/tfjs';
+import * as tf from '../../shared/tensorflow';
 import {LayerType} from '../enums';
 
 @Injectable({

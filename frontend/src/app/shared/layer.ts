@@ -5,7 +5,7 @@ import {Connection} from "./connection";
 import {getTransformPosition} from "./utils";
 import {Weights, XY} from "../core/interfaces/interfaces";
 import {FormGroup} from "@angular/forms";
-import * as tf from "@tensorflow/tfjs";
+import * as tf from "./tensorflow";
 
 export abstract class Layer {
   private readonly layerId: string;

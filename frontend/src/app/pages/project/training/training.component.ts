@@ -6,7 +6,6 @@ import {tfBackends} from "../../../shared/ml_objects/tfBackends";
 import {AbstractControl, FormGroup, NonNullableFormBuilder, Validators} from "@angular/forms";
 import {TrainStats} from "../../../core/interfaces/interfaces";
 import {MachineLearningService} from "../../../core/services/machine-learning.service";
-import {loadTfjsVis, styleTfvisTable} from "../../../shared/utils/tfvis-theme";
 import {MatDialog} from "@angular/material/dialog";
 import {TaskDialogComponent} from "../../../shared/components/task-dialog/task-dialog.component";
 import {ProjectService} from "../../../core/services/project.service";
@@ -22,7 +21,7 @@ import {MessageDialogComponent} from "../../../shared/components/message-dialog/
 export class TrainingComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
-  @ViewChild('modelSummaryContainer', {static: false}) modelSummaryContainer!: ElementRef;
+  modelSummary: {name: string, shape: string, parameters: number, trainable: boolean}[] = [];
   @ViewChild('lossPlotContainer', {static: false}) lossPlotContainer?: ElementRef<HTMLElement>;
   @ViewChild('accuracyPlotContainer', {static: false}) accuracyPlotContainer?: ElementRef<HTMLElement>;
   trainingForm: FormGroup;
@@ -63,14 +62,11 @@ export class TrainingComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.showModelSummary();
     this.trainingForm.patchValue(this.projectService.trainConfig());
     this.trainingForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((formValue) => {
       this.projectService.trainConfig.set(formValue);
     });
-  }
-
-  async ngAfterViewInit() {
-    await this.showModelSummary();
   }
 
   openDialog(done: { dataset: boolean, model: boolean }) {
@@ -91,15 +87,13 @@ export class TrainingComponent implements OnInit {
     });
   }
 
-  async showModelSummary(): Promise<void> {
-    const model = this.projectService.model();
-    if (model) {
-      const tfvis = await loadTfjsVis();
-      this.modelSummaryContainer.nativeElement.innerHTML = '';
-      await tfvis.show.modelSummary(this.modelSummaryContainer.nativeElement, model);
-      styleTfvisTable(this.modelSummaryContainer.nativeElement);
-      this.cdr.markForCheck();
-    }
+  showModelSummary(): void {
+    this.modelSummary = this.projectService.model()?.layers.map(layer => ({
+      name: layer.name,
+      shape: JSON.stringify(layer.outputShape).replaceAll('null', 'batch'),
+      parameters: layer.countParams(),
+      trainable: layer.trainable,
+    })) ?? [];
   }
 
   mapHistoryRecord(history: number[]): { x: number, y: number }[] {

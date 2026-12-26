@@ -1,24 +1,9 @@
-import type * as TfjsVis from '@tensorflow/tfjs-vis';
-import {XYPlotOptions} from '@tensorflow/tfjs-vis/dist/types';
-
-type TfjsVisModule = typeof TfjsVis;
-
-/** Normalize dynamic import across dev server and production bundles. */
-export async function loadTfjsVis(): Promise<TfjsVisModule> {
-  const mod = await import('@tensorflow/tfjs-vis');
-  const candidate = (mod as {default?: TfjsVisModule}).default ?? mod;
-  if (!candidate.render || !candidate.show) {
-    throw new Error('Failed to load @tensorflow/tfjs-vis');
-  }
-  return candidate;
-}
-
 /** Brand-aligned colors for chart series (training, validation, …). */
 export const PLOT_SERIES_COLORS = ['#5b5bd6', '#0891b2', '#7c3aed', '#059669'] as const;
 
 export const PLOT_SERIES_LABELS = ['Training', 'Validation'] as const;
 
-const DEFAULT_PLOT_HEIGHT = 260;
+export const DEFAULT_PLOT_HEIGHT = 260;
 const AXIS_LABEL_COLOR = '#64748b';
 const GRID_COLOR = '#e2e8f4';
 
@@ -45,20 +30,6 @@ export function getResponsivePlotWidth(container: HTMLElement, padding = 16): nu
   return Math.max(240, Math.floor(width - padding));
 }
 
-export function buildLineChartOptions(
-  container: HTMLElement,
-  overrides: Partial<XYPlotOptions> = {},
-): XYPlotOptions {
-  return {
-    width: getResponsivePlotWidth(container),
-    height: DEFAULT_PLOT_HEIGHT,
-    fontSize: 11,
-    zoomToFit: true,
-    ...overrides,
-  };
-}
-
-/** Prepare a DOM node before tfjs-vis renders into it. */
 export function preparePlotContainer(container: HTMLElement): void {
   container.innerHTML = '';
   container.classList.add('chart-host');
@@ -133,14 +104,4 @@ function hideVegaLegends(svg: Element): void {
       hideSvgElement(group);
     }
   });
-}
-
-/** Style tables rendered by tfjs-vis model summary. */
-export function styleTfvisTable(container: HTMLElement): void {
-  const table = container.querySelector('table');
-  if (table) {
-    table.classList.add('tfvis-data-table');
-    table.style.margin = '0';
-    table.style.width = '100%';
-  }
 }

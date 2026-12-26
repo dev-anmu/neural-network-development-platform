@@ -4,8 +4,15 @@ tasks:
   install:
     desc: Install frontend dependencies
     dir: frontend
+    sources:
+      - package.json
+      - package-lock.json
+      - .npmrc
+      - ../.nvmrc
+    generates:
+      - node_modules/.package-lock.json
     cmds:
-      - '{{.TASKFILE_DIR}}/scripts/node-run.sh npm install'
+      - '{{.TASKFILE_DIR}}/scripts/node-run.sh npm ci --ignore-scripts'
 
   dev:
     desc: Start local development server at http://localhost:4200

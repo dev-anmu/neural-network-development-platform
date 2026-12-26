@@ -7,7 +7,7 @@ import {ModelBuilderService} from "../../../core/services/model-builder.service"
 import {MatDialog} from "@angular/material/dialog";
 import {MessageDialogComponent} from "../../../shared/components/message-dialog/message-dialog.component";
 import {areBuilderEqual} from "../../../shared/utils";
-import * as tf from "@tensorflow/tfjs";
+import * as tf from "../../../shared/tensorflow";
 import * as dfd from 'danfojs';
 
 @Component({

@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import * as tf from "@tensorflow/tfjs";
+import * as tf from "../../shared/tensorflow";
 import '@tensorflow/tfjs-backend-webgpu';
 import '@tensorflow/tfjs-backend-wasm';
 import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
@@ -13,14 +13,14 @@ import {optimizers} from "../../shared/ml_objects/optimizers";
 import {losses} from "../../shared/ml_objects/losses";
 import {ModelBuilderService} from "./model-builder.service";
 import {EncoderEnum} from "../enums";
-import {Tensor} from "@tensorflow/tfjs";
+import {Tensor} from "../../shared/tensorflow";
 import {DataFrame} from "danfojs";
 import {
   plotSeriesColors,
   polishVegaChart,
   preparePlotContainer,
   PLOT_SERIES_LABELS,
-} from "../../shared/utils/tfvis-theme";
+} from "../../shared/utils/chart-theme";
 import {renderLineChart} from "../../shared/utils/render-line-chart";
 
 export interface TrainingPlotTargets {
@@ -186,8 +186,18 @@ export class MachineLearningService {
     const fitCallback = new tf.CustomCallback({
       onTrainBegin: async (_logs?: tf.Logs) => {
         this.startTimer();
-        this.trainingStatsSubject.next({epoch: 0, accuracy: undefined, loss: undefined, progress: 0, time: 0});
+        this.trainingStats = {epoch: 0, accuracy: undefined, loss: undefined, progress: 0, time: 0};
+        this.trainingStatsSubject.next(this.trainingStats);
         this.trainingInProgressSubject.next(true);
+      },
+      onEpochEnd: async (epoch, logs) => {
+        // Fast backends can finish the last epoch between two onYield updates.
+        this.trainingStats = {
+          ...this.trainingStats,
+          epoch: epoch + 1,
+          accuracy: logs?.['acc'],
+          loss: logs?.['loss'],
+        };
       },
       onTrainEnd: async (_logs?: tf.Logs) => {
         this.stopTimer();

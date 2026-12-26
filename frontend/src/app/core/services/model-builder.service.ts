@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Layer} from "../../shared/layer";
-import * as tf from "@tensorflow/tfjs";
-import {LayersModel} from "@tensorflow/tfjs";
+import * as tf from "../../shared/tensorflow";
+import {LayersModel} from "../../shared/tensorflow";
 import {BehaviorSubject} from "rxjs";
 import {Connection} from "../../shared/connection";
 import {Input} from "../../shared/layer/input";

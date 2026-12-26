@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns: ["@angular/*", "angular-eslint"]
+      tensorflow:
+        patterns: ["@tensorflow/*"]
+      vega:
+        patterns: ["vega", "vega-*"]
+      lint:
+        patterns: ["eslint", "@eslint/*", "typescript-eslint"]
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
