@@ -2,7 +2,7 @@
 
 Welcome to this exercise on neural networks and supervised learning. You will work through a classification task using **WebNet Builder**.
 
-**Note**: To use WebNet Builder, set up and host the application locally by following the instructions in the README at the root of this repository.
+[Open WebNet Builder](https://andreas-mueller.dev/project/neural-network-development-platform/) or [run it locally](../README.md#run-locally).
 
 ## Task – Titanic (Classification):
 
@@ -26,10 +26,10 @@ Your task is to create a prediction model that answers the question: "Which grou
 Before you can perform the following steps, you must first create a new project with a name of your choice!
 
 ### 1. Dataset
-- Import the Titanic dataset (titanic-train.csv).
+- Import the [Titanic dataset](../data/titanic/titanic.csv).
 - Examine the first rows of the dataset to understand its structure. Not all features are equally important for prediction!
 - Decide if, and if so, which values you want to scale/encode. (Use the **Column encoding** panel under **Data preview**.)
-- Decide which columns you want to use as input for the model and which should serve as the prediction value.
+- Set `Survived` as the only target and remove it from the inputs. Choose which other columns to use as features.
 - Determine the ratio between training and validation data.
 
 ### 2. Modeling
@@ -47,4 +47,4 @@ Before you can perform the following steps, you must first create a new project 
 ### 4. Evaluation
 - If you have run multiple training sessions, you can compare them here by looking at the visualizations and comparing the Accuracy & Val_Accuracy.
 - Prediction: Load your best model and let it predict samples from your dataset and compare the prediction with the actual value.
-  - Now experiment with different input data to determine if a fictional person you've designed would have survived the Titanic disaster! 
+  - Now experiment with different input data to determine if a fictional person you've designed would have survived the Titanic disaster!

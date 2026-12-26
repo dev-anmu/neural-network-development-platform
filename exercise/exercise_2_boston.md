@@ -2,7 +2,7 @@
 
 Welcome to this exercise on neural networks and supervised learning. You will work through a regression task using **WebNet Builder**.
 
-**Note**: To use WebNet Builder, set up and host the application locally by following the instructions in the README at the root of this repository.
+[Open WebNet Builder](https://andreas-mueller.dev/project/neural-network-development-platform/) or [run it locally](../README.md#run-locally).
 
 ## Task – Boston House Prices (Regression):
 
@@ -28,7 +28,7 @@ We will now look at a scenario focusing on the Boston Housing Price problem. Thi
 Create a new project with a name of your choice!
 
 ### 1. Dataset
-- Import the Boston dataset (boston-train.csv).
+- Import the [Boston housing dataset](../data/boston_housing_prices/boston.csv).
 - Examine the first rows of the dataset to understand its structure.
 - Decide if, and if so, which values you want to scale/encode. (Use the **Column encoding** panel under **Data preview**.)
 - Decide which columns you want to use as input for the model and which should serve as the prediction value.
@@ -44,4 +44,4 @@ Create a new project with a name of your choice!
 
 ### 4. Evaluation
 - Here you can analyze and compare different training runs. Change hyperparameters and see their effects. Try to construct the most optimal model possible. You also have the option to load past trainings and continue training with their trained weights.
-- Prediction (Optional): Experiment with adjusting individual features to develop a deeper understanding of how significant the influence of each feature is on the result. 
+- Prediction (Optional): Experiment with adjusting individual features to develop a deeper understanding of how significant the influence of each feature is on the result.

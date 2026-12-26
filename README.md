@@ -1,116 +1,103 @@
 # WebNet Builder
 
-A browser-based studio for designing, training, and evaluating neural networks without writing code. Built with Angular and TensorFlow.js, WebNet Builder keeps the full ML workflow — from CSV import to model export — on the client.
+Design, train, and evaluate neural networks in your browser without writing code. Import a CSV, connect layers on a canvas, and watch training and validation metrics change with each epoch. TensorFlow.js runs the model on your device.
 
-![WebNet Builder — training run](docs/images/training.png)
+**[Open WebNet Builder](https://andreas-mueller.dev/project/neural-network-development-platform/)** · [Train your first model](#train-your-first-model) · [Run locally](#run-locally)
 
-## Screenshots
+![WebNet Builder showing loss and accuracy for training and validation over 60 epochs](docs/images/training.png)
 
-| Dataset | Modeling | Training |
-| --- | --- | --- |
-| ![Dataset import and preview](docs/images/dataset.png) | ![Visual model builder](docs/images/modelling.png) | ![Training progress and parameters](docs/images/training.png) |
+| Prepare the data | Design the network |
+| --- | --- |
+| [![Titanic data preview with Survived as the target and an 80/20 split](docs/images/dataset.png)](docs/images/dataset.png) | [![Two dense layers connected through a dropout layer between input and output](docs/images/modelling.png)](docs/images/modelling.png) |
+
+<details>
+<summary>Home and project workspace</summary>
 
 | Home | Projects |
 | --- | --- |
-| ![Home](docs/images/home.png) | ![Projects](docs/images/projects.png) |
+| ![WebNet Builder home page](docs/images/home.png) | ![Workspace for creating and opening projects](docs/images/projects.png) |
 
-## Features
+</details>
 
-- **Guided project workflow** — Dataset, Modeling, Training, Evaluation, and Export steps in a single project, with Back/Continue navigation
-- **Visual model builder** — Add Dense, Dropout, Convolution, Flatten, Max pooling, and LSTM layers; drag nodes on the canvas and wire connections between anchors
-- **Dataset import & preview** — Import CSV files, preview rows in a spreadsheet-style table, configure encoders, and choose input/target columns plus a train/validation split
-- **Column encoders** — MinMax, Label, One-Hot, and Standard scaling; switch between raw and processed previews
-- **Playground** — Try the layer builder in a sandbox that does not save to your projects
-- **In-browser training** — TensorFlow.js with WebGPU, WebGL, WASM, or CPU backends; live loss/accuracy charts optional during training
-- **Evaluation** — Compare recorded training runs, inspect metrics, and run predictions
-- **Project portability** — Create blank projects, import/export full projects as ZIP archives, and store copies in browser local storage
+## Train your first model
 
-## Technology Stack
+Use the [Titanic CSV](data/titanic/titanic.csv) to predict passenger survival. Download the raw CSV from the link or use the file in your local checkout. In WebNet Builder, choose **Projects → New project** and give the project a name.
 
-- **Frontend:** Angular 22, Angular Material
-- **ML:** TensorFlow.js 4.22
-- **Visualization:** D3.js, TensorFlow.js Vis
-- **Data:** Danfo.js, Papa Parse (CSV)
-- **Storage:** Browser local storage, JSZip for project archives
+1. **Dataset** — Choose the file and click **Import CSV**. Under **Column encoding**, apply **Label Encoder** to `Sex` and **Standard Scaler** to `Fare`. Switch to **Processed** to inspect the result.
+2. **Training setup** — Select only `Pclass`, `Sex`, `SibSp`, `Parch`, and `Fare` as inputs. Set `Survived` as the only target. The importer initially selects the last column, which is `Embarked` in this file. Keep the 80/20 split.
+3. **Modeling** — Set the input shape to `5`, one value per input feature. Add a **Dense** layer with 32 units and ReLU activation. Connect **Input → Dense → Output** by dragging between the connection points. Set the output to one unit with sigmoid activation.
+4. **Training** — Choose `adam`, a learning rate of `0.002`, and `logLoss`. Start with 20 epochs and a batch size of 32. Enable **Record Training**, **Loss Plot**, and **Accuracy Plot**, then click **Start Training**. If WebGPU is unavailable, select **CPU**.
+5. **Evaluation** — Select the recorded run, click **Load Random Sample**, then **Predict**. Compare the prediction with the actual target. Try a second run with a different number of hidden units and compare the validation curves.
 
-## Sample Datasets
+The screenshots show a separate experiment with 714 passengers whose ages were known. It combines `SibSp` and `Parch` into a single `Family` feature and uses two dense layers with dropout between them.
 
-The repository includes CSV datasets under `/data` for the guided exercises:
+### Save or export your work
 
-- Titanic survival classification (`/data/titanic`)
-- Boston housing regression (`/data/boston_housing_prices`)
-- Stock price time series (`/data/stock_prices`)
+In the **Export** step, choose the format that fits what you want to do next.
 
-Import any of these into a **blank project** via the Dataset step (they are not bundled as in-app templates). See `/exercise` for step-by-step walkthroughs.
+| Action | Result |
+| --- | --- |
+| **Store in Browser** | Save the project in this browser's local storage. |
+| **Export as ZIP** | Download a project archive. Keep **Export Everything** selected to include the dataset, network, training settings, and recorded runs. Restore it via **Projects → Import ZIP**. |
+| **Export TensorFlow Model** | Download `model.json` and the model weights for use with TensorFlow.js. |
 
-## Getting Started
+## Explore further
 
-Install [Task](https://taskfile.dev/) (e.g. `brew install go-task` on macOS), then from the repository root:
+- **Playground** lets you experiment with layers and connections without saving a project. The builder supports dense, dropout, convolution, flatten, max pooling, and LSTM layers.
+- **Column encoding** supports MinMax and standard scaling, label encoding, and one-hot encoding. When using one-hot encoding, count the resulting input columns in the processed preview to determine the input shape.
+- **Training** supports WebGPU, WebGL, WebAssembly, and CPU backends. You can load a recorded model in **Evaluation** and enable **Continue Training** to reuse its weights.
 
-```bash
-task dev
+| Exercise | Dataset | Target |
+| --- | --- | --- |
+| [Titanic survival classification](exercise/exercise_1_titanic.md) | [titanic.csv](data/titanic/titanic.csv) | `Survived` |
+| [Boston housing regression](exercise/exercise_2_boston.md) | [boston.csv](data/boston_housing_prices/boston.csv) | `MEDV` |
+
+For time series experiments, the repository also includes [Apple](data/stock_prices/apple.csv) and [Tesla](data/stock_prices/tesla.csv) stock prices.
+
+## Run locally
+
+Use Node.js **22.22.3** (pinned in [`.nvmrc`](.nvmrc)) and npm **8 or later**. The [frontend package](frontend/package.json) accepts Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`.
+
+From the repository root, run these commands to install the locked dependencies and start the Angular development server.
+
+```sh
+cd frontend
+npm ci
+npm start
 ```
 
-Open [http://localhost:4200](http://localhost:4200).
+Open [http://localhost:4200](http://localhost:4200). From `frontend/`, run `npm run lint` to check the code or `npm run build` to create a production build in `dist/webnet-builder-frontend/browser/`.
 
-Run `task --list` for all available tasks.
+### Using Task
 
-**Requirements:** Node.js **22.22.3+**, **24.15.0+**, or **26+** (see `.nvmrc`). `task` commands auto-switch via nvm/fnm when needed. Node 23 is not supported by Angular 22.
+With [Task](https://taskfile.dev/) and Bash installed, run `task dev` from the repository root to install dependencies and start the same server. The [Node wrapper](scripts/node-run.sh) uses nvm or fnm when available. Run `task --list` for all commands.
 
-### Manual setup (without Task)
+### Using Docker Compose
 
-1. Clone the repository
-2. `cd frontend && npm install`
-3. `npm start`
-4. Open [http://localhost:4200](http://localhost:4200)
+Run one of the following commands from the repository root.
 
-## Docker Support
+| Mode | Command | Open |
+| --- | --- | --- |
+| Development with live reload | `docker compose up` | [localhost:4200](http://localhost:4200) |
+| Production build served by Nginx | `docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build` | [localhost:8080](http://localhost:8080) |
 
-Images use `/` as their base href by default. Set `BASE_HREF` when hosting under a URL prefix.
+The equivalent Task commands are `task docker:dev` and `task docker:prod`. Stop the containers with `docker compose down` or `task docker:down`.
 
-### Development
+The production image serves files at `/`. For a deployment behind a reverse proxy, set `BASE_HREF` to the public path at build time and configure the proxy to strip that prefix before forwarding requests to Nginx. Include both the leading and trailing slashes.
 
-```bash
-task docker:dev
-```
-
-### Production (local)
-
-```bash
-task docker:prod
-
-# Example for a deployment under /apps/neural-network/:
+```sh
 BASE_HREF=/apps/neural-network/ task docker:prod
 ```
 
-`BASE_HREF` must begin and end with `/`.
+## Code overview
 
-### Stop containers
-
-```bash
-task docker:down
-```
-
-## Project Structure
-
-- `/frontend` — Angular application
-  - `/src/app/pages` — Home, Projects, Project workflow, Playground
-  - `/src/app/core` — Services, interfaces, enums
-  - `/src/app/shared` — Reusable components and ML layer definitions
-- `/data` — Sample CSV datasets for exercises
-- `/docs/images` — Screenshots for this README
-- `/exercise` — Guided learning materials
-- `/nginx` — Production web server configuration
-
-## Educational Resources
-
-Two guided exercises live in `/exercise`:
-
-1. **Exercise 1 — Titanic survival classification** — Binary classification with a tabular dataset
-2. **Exercise 2 — Boston housing regression** — Regression to predict housing prices
-
-Complete Exercise 1 before Exercise 2 for a progressive path through the platform.
+| Location | Contents |
+| --- | --- |
+| [Pages](frontend/src/app/pages) | Angular 22 and Angular Material views for Home, Projects, Playground, and the project workflow |
+| [Core services](frontend/src/app/core/services) | CSV parsing with Papa Parse, preprocessing with Danfo.js, TensorFlow.js training, browser storage, and ZIP archives with JSZip |
+| [Shared code](frontend/src/app/shared) | D3.js layer canvas, reusable components, Vega-Lite charts, and TensorFlow.js Vis model summaries |
+| [Nginx](nginx/nginx.conf) | Static file serving and routing for the production container |
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE)
